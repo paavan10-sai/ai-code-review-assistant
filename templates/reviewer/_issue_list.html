@@ -1,0 +1,12 @@
+{% if items %}
+<ul class="issue-list">
+    {% for item in items %}
+    <li class="issue-item">
+        <i class="bi bi-exclamation-circle issue-icon"></i>
+        <span>{{ item }}</span>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="empty-state"><i class="bi bi-check-circle"></i> {{ empty_text }}</p>
+{% endif %}

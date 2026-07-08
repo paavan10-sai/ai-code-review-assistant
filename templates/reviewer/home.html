@@ -1,0 +1,417 @@
+{% extends "reviewer/base.html" %}
+
+{% block title %}AI Code Review Assistant{% endblock %}
+
+{% block content %}
+
+<div class="row align-items-center mb-5">
+
+    <div class="col-lg-7">
+
+        <span class="badge bg-primary px-3 py-2 mb-3">
+            AI Powered • Multi Language
+        </span>
+
+        <h1 class="display-4 fw-bold mb-3">
+            Review Your Code Like a Senior Developer
+        </h1>
+
+        <p class="lead text-secondary">
+            Upload your source code or paste it below to receive AI-powered
+            code reviews, bug detection, security analysis, performance
+            optimization, and clean code recommendations.
+        </p>
+
+    </div>
+
+    <div class="col-lg-5 text-center">
+
+        <i class="bi bi-code-slash display-1 text-primary"></i>
+
+    </div>
+
+</div>
+
+<div class="card shadow-lg border-0 p-4">
+
+    <form method="POST" enctype="multipart/form-data" id="review-form">
+
+        {% csrf_token %}
+
+        <div class="row">
+
+            <div class="col-md-4 mb-3">
+
+                <label class="form-label fw-semibold">
+                    Programming Language
+                </label>
+                <select class="form-select form-select-lg" name="language">
+                    {% for opt in language_options %}
+                    <option value="{{ opt.name }}" {% if opt.selected %}selected{% endif %}>{{ opt.name }}</option>
+                    {% endfor %}
+                </select>
+
+            </div>
+
+            <div class="col-md-8 mb-3">
+
+                <label class="form-label fw-semibold">
+                    Upload Source File
+                </label>
+
+                <input type="file" class="form-control form-control-lg" name="code_file">
+
+            </div>
+
+        </div>
+
+        <div class="mb-4">
+
+            <label class="form-label fw-semibold">
+                Paste Your Code
+            </label>
+
+            <textarea class="form-control" rows="20" name="code" id="code"
+                placeholder="Paste your code here...">{{ code }}</textarea>
+
+        </div>
+
+        <div class="text-center">
+
+            <button type="submit" class="btn btn-primary btn-lg px-5">
+
+                <i class="bi bi-stars"></i>
+
+                Review Code
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% if not result %}
+<div class="row mt-5">
+
+    <div class="col-md-3">
+        <div class="card feature-card shadow-sm">
+            <div class="card-body text-center">
+                <h2>🐞</h2>
+                <h5>Bug Detection</h5>
+                <p>Find logical and syntax issues instantly.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card feature-card shadow-sm">
+            <div class="card-body text-center">
+                <h2>🛡️</h2>
+                <h5>Security</h5>
+                <p>Detect security vulnerabilities in your code.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card feature-card shadow-sm">
+            <div class="card-body text-center">
+                <h2>⚡</h2>
+                <h5>Optimization</h5>
+                <p>Improve performance and efficiency.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card feature-card shadow-sm">
+            <div class="card-body text-center">
+                <h2>💡</h2>
+                <h5>AI Suggestions</h5>
+                <p>Receive clean code and refactoring advice.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endif %}
+
+{% if result %}
+
+<div class="card shadow-lg mt-5 result-card">
+    <div class="card-body">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <h3 class="mb-0">
+                <i class="bi bi-robot"></i>
+                AI Review
+            </h3>
+
+            <div class="d-flex align-items-center gap-3">
+                <span class="health-badge health-{{ result.code_health|slugify }}">
+                    {{ result.code_health }}
+                </span>
+                <div class="score-circle {% if result.ai_score >= 75 %}score-high{% elif result.ai_score >= 50 %}score-mid{% else %}score-low{% endif %}"
+                    data-score="{{ result.ai_score }}">
+                    <span class="score-num">{{ result.ai_score }}</span>
+                    <span class="score-den">/100</span>
+                </div>
+            </div>
+        </div>
+
+        <p class="result-summary">{{ result.summary }}</p>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <button type="button" class="btn btn-outline-light btn-sm" id="download-review-btn">
+                <i class="bi bi-download"></i> Download Review Report
+            </button>
+            <button type="button" class="btn btn-outline-light btn-sm" id="download-fixed-btn">
+                <i class="bi bi-file-earmark-arrow-down"></i> Download Fixed Code
+            </button>
+        </div>
+
+        <!-- Analysis Tabs -->
+        <ul class="nav nav-pills mb-3 flex-wrap" id="reviewTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-smells" type="button">
+                    <i class="bi bi-bug"></i> Code Smells
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-security" type="button">
+                    <i class="bi bi-shield-lock"></i> Security
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-performance" type="button">
+                    <i class="bi bi-speedometer2"></i> Performance
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-complexity" type="button">
+                    <i class="bi bi-graph-up"></i> Complexity
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-practices" type="button">
+                    <i class="bi bi-check2-square"></i> Best Practices
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-edge" type="button">
+                    <i class="bi bi-puzzle"></i> Edge Cases
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-pep8" type="button">
+                    <i class="bi bi-rulers"></i> PEP8 / Style
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-static" type="button">
+                    <i class="bi bi-clipboard-data"></i> Static Metrics
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content review-tab-content p-3 mb-4">
+            <div class="tab-pane fade show active" id="tab-smells">
+                {% if result.code_smells %}
+                <ul>
+                    {% for item in result.code_smells %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p>No code smells.</p>
+                {% endif %}
+            </div>
+            <div class="tab-pane fade" id="tab-security">
+                {% if result.security_issues %}
+                <ul class="issue-list">
+                    {% for item in result.security_issues %}
+                    <li class="issue-item">
+                        <i class="bi bi-exclamation-circle issue-icon"></i>
+                        <span>{{ item }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-state">
+                    <i class="bi bi-check-circle"></i>
+                    No security issues detected.
+                </p>
+                {% endif %}
+            </div>
+            <div class="tab-pane fade" id="tab-performance">
+                {% if result.performance_issues %}
+                <ul class="issue-list">
+                    {% for item in result.performance_issues %}
+                    <li class="issue-item">
+                        <i class="bi bi-exclamation-circle issue-icon"></i>
+                        <span>{{ item }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-state">
+                    <i class="bi bi-check-circle"></i>
+                    No performance issues detected.
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="tab-complexity">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="complexity-box">
+                            <div class="complexity-label"><i class="bi bi-clock-history"></i> Time Complexity</div>
+                            <div class="complexity-value">{{ result.time_complexity|default:"N/A" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="complexity-box">
+                            <div class="complexity-label"><i class="bi bi-hdd-stack"></i> Space Complexity</div>
+                            <div class="complexity-value">{{ result.space_complexity|default:"N/A" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab-practices">
+                {% if result.best_practices %}
+                <ul class="issue-list">
+                    {% for item in result.best_practices %}
+                    <li class="issue-item">
+                        <i class="bi bi-exclamation-circle issue-icon"></i>
+                        <span>{{ item }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-state">
+                    <i class="bi bi-check-circle"></i>
+                    No additional best-practice suggestions.
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="tab-practices">
+                {% include "reviewer/_issue_list.html" with items=result.best_practices empty_text="No additional
+                best-practice suggestions." %}
+            </div>
+            <div class="tab-pane fade" id="tab-edge">
+                {% if result.edge_cases %}
+                <ul class="issue-list">
+                    {% for item in result.edge_cases %}
+                    <li class="issue-item">
+                        <i class="bi bi-exclamation-circle issue-icon"></i>
+                        <span>{{ item }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-state">
+                    <i class="bi bi-check-circle"></i>
+                    No missing edge cases detected.
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="tab-pane fade" id="tab-pep8">
+                {% if result.pep8_suggestions %}
+                <ul class="issue-list">
+                    {% for item in result.pep8_suggestions %}
+                    <li class="issue-item">
+                        <i class="bi bi-exclamation-circle issue-icon"></i>
+                        <span>{{ item }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-state">
+                    <i class="bi bi-check-circle"></i>
+                    No style suggestions.
+                </p>
+                {% endif %}
+            </div>
+
+
+
+            <div class="tab-pane fade" id="tab-static">
+                <div class="row g-3 text-center">
+                    <div class="col-6 col-md-3">
+                        <div class="static-box">
+                            <div class="static-num">{{ result.static_report.line_count|default:0 }}</div>
+                            <div class="static-label">Lines</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="static-box">
+                            <div class="static-num">{{ result.static_report.function_count|default:0 }}</div>
+                            <div class="static-label">Functions</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="static-box">
+                            <div class="static-num">{{ result.static_report.class_count|default:0 }}</div>
+                            <div class="static-label">Classes</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="static-box">
+                            <div class="static-num">{{ result.static_report.todo_count|default:0 }}</div>
+                            <div class="static-label">TODOs</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Side-by-side code comparison -->
+        <h5 class="mb-3"><i class="bi bi-layout-split"></i> Original vs. AI-Fixed Code</h5>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="code-panel">
+                    <div class="code-panel-header">
+                        <span><i class="bi bi-file-earmark-code"></i> Original Code</span>
+                        <button type="button" class="copy-btn" data-target="original-code-block">
+                            <i class="bi bi-clipboard"></i> Copy
+                        </button>
+                    </div>
+                    <pre
+                        class="code-block"><code id="original-code-block" class="language-{{ language|lower }}">{{ code }}</code></pre>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="code-panel">
+                    <div class="code-panel-header">
+                        <span><i class="bi bi-magic"></i> AI-Fixed Code</span>
+                        <button type="button" class="copy-btn" data-target="fixed-code-block">
+                            <i class="bi bi-clipboard"></i> Copy
+                        </button>
+                    </div>
+                    <pre
+                        class="code-block"><code id="fixed-code-block" class="language-{{ language|lower }}">{{ result.fixed_code }}</code></pre>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (window.hljs) {
+            document.querySelectorAll("pre code").forEach((block) => hljs.highlightElement(block));
+        }
+    });
+</script>
+{% endblock %}

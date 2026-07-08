@@ -1,0 +1,381 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e3a8a, #2563eb);
+    min-height: 100vh;
+}
+
+.navbar {
+    background: rgba(255, 255, 255, .08) !important;
+    backdrop-filter: blur(15px);
+}
+
+.navbar-brand {
+    font-size: 1.3rem;
+}
+
+.card {
+    border: none;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .95);
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.feature-card {
+    height: 100%;
+}
+
+.display-4 {
+    color: white;
+}
+
+.lead {
+    color: #dbeafe !important;
+}
+
+.badge {
+    font-size: .9rem;
+}
+
+textarea {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 15px;
+    border-radius: 15px !important;
+    min-height: 420px;
+    background: #111827 !important;
+    color: #22c55e !important;
+    border: none !important;
+}
+
+textarea::placeholder {
+    color: #6b7280;
+}
+
+.form-select,
+.form-control {
+    border-radius: 12px;
+}
+
+.btn-primary {
+    background: #2563eb;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 35px;
+    font-weight: 600;
+    transition: .3s;
+}
+
+.btn-primary:hover {
+    transform: scale(1.05);
+}
+
+footer {
+    color: white;
+    opacity: .8;
+}
+
+label {
+    font-weight: 600;
+}
+
+@media(max-width:768px) {
+
+    .display-4 {
+        font-size: 2.3rem;
+    }
+
+    textarea {
+        min-height: 300px;
+    }
+
+}
+
+/* ==========================================================================
+   AI Review Dashboard — added for expanded feature set
+   ========================================================================== */
+
+/* Loading overlay */
+.review-loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 2000;
+}
+
+.review-loading-overlay.active {
+    display: flex;
+}
+
+.review-spinner {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    border: 4px solid rgba(255, 255, 255, 0.15);
+    border-top-color: #2563eb;
+    animation: review-spin 0.9s linear infinite;
+}
+
+@keyframes review-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.review-loading-text {
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-align: center;
+}
+
+.review-loading-subtext {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+/* Result card */
+.result-card {
+    color: #0f172a;
+}
+
+.result-summary {
+    color: #334155;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+/* Score circle */
+.score-circle {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.score-circle.score-high {
+    background: radial-gradient(circle at 30% 30%, #22c55e, #15803d);
+}
+
+.score-circle.score-mid {
+    background: radial-gradient(circle at 30% 30%, #eab308, #a16207);
+}
+
+.score-circle.score-low {
+    background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b);
+}
+
+.score-num {
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.score-den {
+    font-size: 0.7rem;
+    opacity: 0.85;
+}
+
+/* Health badge */
+.health-badge {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #fff;
+}
+
+.health-excellent {
+    background: #16a34a;
+}
+
+.health-good {
+    background: #2563eb;
+}
+
+.health-needs-improvement {
+    background: #eab308;
+    color: #1f2937;
+}
+
+.health-poor {
+    background: #dc2626;
+}
+
+.health-error,
+.health-unknown {
+    background: #64748b;
+}
+
+/* Tabs */
+#reviewTabs .nav-link {
+    color: #475569;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+}
+
+#reviewTabs .nav-link.active {
+    background: #2563eb;
+    color: #fff;
+}
+
+.review-tab-content {
+    background: #f8fafc;
+    border-radius: 16px;
+    min-height: 140px;
+}
+
+.issue-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+}
+
+.issue-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    color: #334155;
+}
+
+.issue-icon {
+    color: #eab308;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.empty-state {
+    color: #16a34a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    margin: 0;
+}
+
+/* Complexity / static metric boxes */
+.complexity-box,
+.static-box {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    height: 100%;
+}
+
+.complexity-label {
+    color: #64748b;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.complexity-value {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+.static-num {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #2563eb;
+}
+
+.static-label {
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+/* Code compare panels */
+.code-panel {
+    background: #0f172a;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #1e293b;
+}
+
+.code-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #111827;
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.copy-btn:hover {
+    color: #22d3ee;
+    border-color: #2563eb;
+}
+
+.copy-btn.copied {
+    color: #22c55e;
+    border-color: #22c55e;
+}
+
+.code-block {
+    margin: 0;
+    padding: 16px;
+    max-height: 480px;
+    overflow: auto;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.code-block code {
+    background: transparent !important;
+}
